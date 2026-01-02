@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر التجربة | Paylink</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-6">
+
+    <div class="max-w-md w-full glass p-8 rounded-3xl shadow-2xl border border-white text-center">
+        <div class="mb-6">
+            <div class="bg-indigo-600 w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-lg mb-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">تجربة بوابة Paylink</h1>
+            <p class="text-gray-500 mt-2">اضغط على الزر بالأسفل لإتمام عملية الدفع التجريبية</p>
+        </div>
+
+        <div class="bg-gray-50 rounded-2xl p-4 mb-6 flex justify-between items-center">
+            <span class="text-gray-600">المبلغ الإجمالي:</span>
+            <span class="text-2xl font-bold text-indigo-600">100.00 ر.س</span>
+        </div>
+
+        <button id="payButton" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center justify-center">
+            <span id="btnText">ادفع الآن</span>
+            <div id="loader" class="hidden animate-spin ml-2 h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
+        </button>
+        
+        <p id="errorMsg" class="text-red-500 mt-4 text-sm hidden"></p>
+    </div>
+
+    <script>
+        const payButton = document.getElementById('payButton');
+        const btnText = document.getElementById('btnText');
+        const loader = document.getElementById('loader');
+        const errorMsg = document.getElementById('errorMsg');
+
+        payButton.addEventListener('click', async () => {
+            // تجهيز الواجهة للتحميل
+            payButton.disabled = true;
+            btnText.innerText = "جاري التحويل...";
+            loader.classList.remove('hidden');
+            errorMsg.classList.add('hidden');
+
+            try {
+                // استبدل هذا الرابط برابط الـ Vercel Function حقك بعد ما ترفعه
+                const response = await fetch('/api/paylink-handler', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: 100 })
+                });
+
+                const data = await response.json();
+
+                if (data.url) {
+                    window.location.href = data.url; // التوجيه لرابط الدفع
+                } else {
+                    throw new Error(data.message || 'فشل في إنشاء الفاتورة');
+                }
+            } catch (error) {
+                errorMsg.innerText = "حدث خطأ: " + error.message;
+                errorMsg.classList.remove('hidden');
+                payButton.disabled = false;
+                btnText.innerText = "ادفع الآن";
+                loader.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
